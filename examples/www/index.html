@@ -1,5 +1,31 @@
 <!doctype html>
+<html lang="en">
+<head>
 <meta charset="utf-8">
-<title>xenia</title>
-<h1>Served from examples/www</h1>
-<p>A file route: <code>{ prefix: '/assets/', root: 'www' }</code>.</p>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xenia is serving</title>
+<style>
+:root { color-scheme: light dark; --fg: #1d1f21; --muted: #5a5f66; --bg: #fff; --rule: #d8dbe0; }
+@media (prefers-color-scheme: dark) {
+  :root { --fg: #e4e6e9; --muted: #a1a7b0; --bg: #16181b; --rule: #3a3f46; }
+}
+html { background: var(--bg); color: var(--fg); }
+body { margin: 0; font: 1rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 36rem; margin: 0 auto; padding: 14vh 1.25rem 3rem; }
+h1 { margin: 0 0 1rem; padding-bottom: .75rem; border-bottom: 1px solid var(--rule);
+     font-size: 1.5rem; font-weight: 600; line-height: 1.3; }
+p { margin: 0 0 1rem; color: var(--muted); }
+code { font: .9em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--fg); }
+a { color: inherit; }
+</style>
+</head>
+<body>
+<main>
+<h1>Xenia is serving</h1>
+<p>This is the example project's page, <code>www/index.html</code>.</p>
+<p>Its config is <code>xenia.conf.js</code>, beside the <code>www</code> directory.</p>
+<p>Edit them, or put your own site in their place: <code>xenia check</code> shows what the config serves, and a reload puts changes in force. Its error pages are in <code>errors/</code>.</p>
+<p>To go on: <a href="https://xenia-server.org/getting-started/">Getting started</a>.</p>
+</main>
+</body>
+</html>

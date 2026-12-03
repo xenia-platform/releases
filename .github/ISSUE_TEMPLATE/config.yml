@@ -4,5 +4,5 @@ contact_links:
     url: https://github.com/xenia-platform/releases/security/advisories/new
     about: Report it privately, not in an issue; see SECURITY.md.
   - name: The docs
-    url: https://xenia-platform.github.io
+    url: https://xenia-server.org
     about: Configuration, running, Docker and deployment.

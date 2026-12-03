@@ -60,8 +60,24 @@ export default defineConfig({
     //        tls: { serverName: 'api.internal', ca: 'certs/internal-ca.pem' } },
   },
 
+  // Pages for the errors the server answers with itself, from errors/
+  // beside this config, under the statuses they are for. A status without
+  // one gets the server's own page; an upstream's errors reach clients as
+  // the upstream sent them. A reload reads the files again.
+  errorPages: {
+    400: 'errors/400.html',
+    403: 'errors/403.html',
+    404: 'errors/404.html',
+    // One page for the failures on the server's side.
+    500: 'errors/50x.html',
+    502: 'errors/50x.html',
+    503: 'errors/50x.html',
+    504: 'errors/50x.html',
+  },
+
   routes: [
-    { path: '/', body: 'hello from xenia\n' },
+    // The welcome page: put your own site in its place.
+    { path: '/', file: 'www/index.html' },
     { path: '/old', status: 301, headers: { location: '/' } },
     {
       path: '/api/health',

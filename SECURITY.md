@@ -14,7 +14,7 @@ Say what you found and how to reproduce it: the xenia version (`xenia --version`
 
 ## Supported versions
 
-Fixes go into the newest minor version (`0.X`). Until 1.0, upgrading to it is the way to get them: earlier minors are not patched.
+Fixes go into the newest minor version, as a patch release; earlier minors are not patched, before 1.0 or after. From 1.0 on, upgrading to the newest minor keeps a config working, as [Compatibility](https://xenia-server.org/compatibility/) promises; until then, [Upgrading](https://xenia-server.org/upgrading/) says what each minor changed.
 
 ## Scope
 

@@ -1,6 +1,6 @@
-// Types for xenia 0.16.0 configs, from `xenia types`: run it again after
+// Types for xenia 0.21.0 configs, from `xenia types`: run it again after
 // upgrading xenia. The rules in full:
-// https://xenia-platform.github.io/configuration/
+// https://xenia-server.org/configuration/
 
 /** Base64 to a binary string, as xenia configs have it. */
 declare function atob(data: string): string;
@@ -37,7 +37,38 @@ declare module 'xenia' {
     limits?: Record<string, Limit>;
     /** Response caches in memory that proxy routes keep responses in. */
     caches?: Record<string, Cache>;
+    /**
+     * Pages for the errors the server answers with itself, by status or by
+     * class: an `.html` file of at most 64 KiB, relative to the config, read
+     * when it compiles. A status's own page wins over its class's, and that
+     * over the built-in page; the status stays. An upstream's own error
+     * responses go to the client as they are, unless its route's
+     * `errorPages` says otherwise.
+     */
+    errorPages?: ErrorPages;
+    /**
+     * What a host has of its own: a DNS name, or `*.` and one, compared
+     * without case, chosen as a route's host is. At most 64.
+     */
+    sites?: Record<string, Site>;
   }
+
+  /** Pages by status or class, as `errorPages` gives them. */
+  export type ErrorPages = Partial<Record<ErrorStatus | '4xx' | '5xx', string>>;
+
+  /** A host's own settings. */
+  export interface Site {
+    /**
+     * Its pages, which come before the server's: a status's own page,
+     * else its class's, else the server's response for it.
+     */
+    errorPages?: ErrorPages;
+  }
+
+  /** The errors the server answers with itself, which can have pages. */
+  export type ErrorStatus =
+    | 400 | 403 | 404 | 405 | 408 | 412 | 413 | 416 | 421 | 429 | 431
+    | 500 | 501 | 502 | 503 | 504 | 505;
 
   /** What every kind of route has. */
   interface RouteBase {
@@ -56,7 +87,7 @@ declare module 'xenia' {
     /** Count each client's requests against this rate limit. */
     limit?: string;
     /**
-     * Gzip responses worth it for clients that take it.
+     * Compress responses worth it, in zstd, br or gzip, for clients that take one.
      * @default true, false on proxy routes
      */
     compress?: boolean;
@@ -96,6 +127,7 @@ declare module 'xenia' {
     ttl?: never;
     staleWhileRevalidate?: never;
     staleIfError?: never;
+    errorPages?: never;
   }
 
   /** A route that answers with its own response. */
@@ -137,6 +169,14 @@ declare module 'xenia' {
       staleWhileRevalidate?: Seconds;
       /** Whole seconds past its lifetime a response may be served while the upstream fails. */
       staleIfError?: Seconds;
+      /**
+       * The upstream's error responses that a page replaces, the site's or
+       * the server's: `true` for every 4xx and 5xx that has one, or the
+       * statuses (400-599). The status stays, and so do Allow,
+       * WWW-Authenticate, Proxy-Authenticate, Retry-After and Content-Range.
+       * @default false
+       */
+      errorPages?: boolean | number[];
       status?: never;
       contentType?: never;
       headers?: never;
@@ -225,6 +265,26 @@ declare module 'xenia' {
      * `X-Forwarded-For` sent upstream and the access log.
      */
     trustedProxies?: string[];
+    /**
+     * Warnings on the last minute's responses, in `GET /status`, `/metrics`
+     * and `xenia top`: none unless a threshold is set.
+     */
+    warn?: {
+      /** The share of 5xx responses that warns, 0.0001-1: `0.05` is 5%. */
+      status5xx?: number;
+      /** The p99 that warns, 0.001-10 seconds, as latency's buckets bound it. */
+      p99?: Seconds;
+      /** Responses the minute must have before either warns. @default 100 */
+      minRequests?: number;
+    };
+    /**
+     * Up to 16 listeners, with `--listen` and `--listen-tls` together:
+     * `'0.0.0.0:80'`, `'[::]:80'`, or `{ address: '0.0.0.0:443', tls: true }`.
+     * They add to the command line's; a reload binds new ones and closes
+     * those gone. Bound as the user xenia serves as: ports below 1024 need
+     * `--listen` or the `cap_net_bind_service` capability.
+     */
+    listen?: (string | { address: string; tls?: boolean })[];
   }
 
   export interface Upstream {
@@ -248,10 +308,12 @@ declare module 'xenia' {
     tunnelIdleTimeout?: Seconds;
     /** Connect over TLS. @default plain HTTP */
     tls?: UpstreamTls;
-    /** How often names are looked up again, 1 s to a day. @default 30 */
+    /** How often names are looked up again at most, 1 s to a day; a DNS answer's TTL may bring it sooner. @default 30 */
     resolveInterval?: Seconds;
     /** The addresses a name's servers may have. @default 'any' */
     family?: 'any' | 'ipv4' | 'ipv6';
+    /** Speak HTTP/2 to the servers: h2 by ALPN over TLS, prior knowledge in plain. WebSocket upgrades stay HTTP/1.1. @default false */
+    http2?: boolean;
   }
 
   export interface HealthCheck {
@@ -285,9 +347,15 @@ declare module 'xenia' {
     minVersion?: '1.2' | '1.3';
   }
 
+  /** Certificates from files, from ACME, or both: one of the two is needed. */
   export interface Tls {
     /** 1-64 certificates; the first is the default. */
-    certificates: Certificate[];
+    certificates?: Certificate[];
+    /**
+     * Certificates from an ACME CA, for every route host no certificate from a file serves
+     * (wildcards aside), by HTTP-01 on the plain listeners. Needs `--state-dir`.
+     */
+    acme?: Acme;
     /** @default '1.2' */
     minVersion?: '1.2' | '1.3';
     /** Session resumption by ticket. @default true */
@@ -302,6 +370,16 @@ declare module 'xenia' {
     redirectPort?: number;
     /** `Strict-Transport-Security` on TLS responses: `true` is a year. @default false */
     hsts?: boolean | Hsts;
+  }
+
+  /** Setting it agrees to the CA's terms of service. */
+  export interface Acme {
+    /** The account's contact, for the CA's notices. */
+    email?: string;
+    /** The CA's directory URL. @default 'https://acme-v02.api.letsencrypt.org/directory' */
+    directory?: string;
+    /** The CAs the directory's certificate is checked against: a file or up to 16. @default the system's */
+    ca?: string | string[];
   }
 
   /** PEM files, relative to the config file. */

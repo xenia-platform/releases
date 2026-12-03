@@ -8,12 +8,13 @@
 #
 # systemctl reload xenia recompiles the config and waits for the outcome;
 # xenia ctl, with XENIA_ADMIN=/run/xenia/admin.sock and run as xenia (or
-# root), reaches the admin interface. With an older systemd: Type=notify
-# and ExecReload=/bin/kill -HUP $MAINPID.
+# root), reaches the admin interface; xenia top, as any user, reads the
+# status socket, /run/xenia/status.sock. With an older systemd:
+# Type=notify and ExecReload=/bin/kill -HUP $MAINPID.
 
 [Unit]
 Description=xenia HTTP server
-Documentation=https://xenia-platform.github.io/deployment/
+Documentation=https://xenia-server.org/deployment/
 Wants=network-online.target
 After=network-online.target
 
@@ -23,7 +24,9 @@ ExecStart=/usr/local/bin/xenia \
     --config /etc/xenia/xenia.conf.js \
     --listen 0.0.0.0:80 --listen [::]:80 \
     --admin /run/xenia/admin.sock \
-    --access-log /var/log/xenia/access.log
+    --status /run/xenia/status.sock \
+    --access-log /var/log/xenia/access.log \
+    --state-dir /var/lib/xenia
 # systemd drops privileges itself: xenia starts as xenia, allowed only to
 # bind ports below 1024. (--user is for launchers that cannot.)
 User=xenia
@@ -31,10 +34,13 @@ Group=xenia
 AmbientCapabilities=CAP_NET_BIND_SERVICE
 CapabilityBoundingSet=CAP_NET_BIND_SERVICE
 NoNewPrivileges=yes
-# /run/xenia and /var/log/xenia, made for and owned by xenia; everything
-# else is read-only to it.
+# /run/xenia, /var/log/xenia and /var/lib/xenia (ACME's account and
+# certificates), made for and owned by xenia; everything else is read-only
+# to it.
 RuntimeDirectory=xenia
 LogsDirectory=xenia
+StateDirectory=xenia
+StateDirectoryMode=0700
 WorkingDirectory=/etc/xenia
 ProtectSystem=strict
 ProtectHome=yes
