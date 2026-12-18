@@ -2,6 +2,14 @@
 
 What changed for people who run xenia, newest first. Each release's notes, with the details, are its tag message and its page on [the releases repo](https://github.com/xenia-platform/releases/releases).
 
+## 1.0.0
+
+The promises begin: 0.21.0 with fixes only, still on Mbed TLS. From here, what [Compatibility](https://xenia-server.org/compatibility/) covers holds through 1.x: a config `xenia check` accepts keeps working, JSON and metrics only grow, and 0.21.0's forms of certificates and keys keep passing.
+
+- **Fix: bulk TLS as fast as 0.20.0 again.** 0.21.0 listed AES-GCM before ChaCha20-Poly1305, so where xenia's order decides (TLS 1.2 to clients, and TLS 1.3 to upstreams) it took Mbed TLS's AES-GCM, the slower of the two on x86_64: transfers of 64 KiB over TLS fell 7 to 10%. ChaCha20-Poly1305 is first again on x86_64, as in 0.20.0, and on arm64 without the AES instructions. On arm64 with them, AES-GCM stays first, since there it is about twice as fast.
+- **Fix: FreeBSD arm64 on a CPU without the AES instructions,** such as a Raspberry Pi 4, died with `SIGILL` at its first TLS handshake: Mbed TLS asked the CPU for them only on Linux. A patch makes it ask on FreeBSD too, and such a CPU gets ChaCha20-Poly1305 first.
+- **Fix:** over HTTP/2, a proxied request whose upstream answered before the request body was in, and whose client then sent no more for the body timeout, stopped xenia reading the whole connection, so every later request on it hung. Only that stream's body is dropped now, untimed, and the connection reads on.
+
 ## 0.21.0
 
 The release candidate: br on the fly, WebSockets over HTTP/2, the routes the server is busy with, and TLS as 1.x will keep it. From here to 1.0, nothing [Compatibility](https://xenia-server.org/compatibility/) covers changes.

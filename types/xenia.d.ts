@@ -1,4 +1,4 @@
-// Types for xenia 0.21.0 configs, from `xenia types`: run it again after
+// Types for xenia 1.0.0 configs, from `xenia types`: run it again after
 // upgrading xenia. The rules in full:
 // https://xenia-server.org/configuration/
 
