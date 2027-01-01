@@ -2,7 +2,7 @@
 
 A single-binary web server and reverse proxy, configured in JavaScript or TypeScript.
 
-- **One binary**, about 3 MB: static for Linux (x86_64, arm64), and for macOS on Apple silicon. No runtime, no dependencies.
+- **One binary**, 6 to 7 MB: static for Linux (x86_64, arm64), and for macOS on Apple silicon. No runtime, no dependencies.
 - **Configured in JavaScript or TypeScript**, with types your editor checks. A reload swaps the whole config atomically: requests in flight finish on the one they started with.
 - **Static files** with ETags, ranges, precompressed copies and gzip.
 - **Reverse proxy** with load balancing, health checks, WebSockets, upstream hostnames, and a response cache that serves stale content while it refreshes.
@@ -83,4 +83,4 @@ Xenia is free to use, commercially or not, under the [Xenia License](LICENSE). I
 
 ## Third-party code
 
-Xenia contains libuv, Mbed TLS, QuickJS-ng, Sucrase (for TypeScript configs), zlib and, in the static Linux binaries, mimalloc. These are upstream releases under their own licenses (MIT, Apache-2.0, zlib), whose texts are in [THIRD_PARTY_LICENSES](THIRD_PARTY_LICENSES). They are unmodified but for a small patch to QuickJS-ng that locates config errors at the right line and column.
+Xenia contains libuv, AWS-LC, QuickJS-ng, Sucrase (for TypeScript configs), zlib, zstd, brotli and, in the static Linux binaries, mimalloc. These are upstream releases under their own licenses (MIT, Apache-2.0, ISC, BSD-3-Clause and zlib), whose texts are in [THIRD_PARTY_LICENSES](THIRD_PARTY_LICENSES). They are unmodified but for a small patch to QuickJS-ng that locates config errors at the right line and column.

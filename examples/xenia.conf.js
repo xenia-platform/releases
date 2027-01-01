@@ -78,7 +78,7 @@ export default defineConfig({
   routes: [
     // The welcome page: put your own site in its place.
     { path: '/', file: 'www/index.html' },
-    { path: '/old', status: 301, headers: { location: '/' } },
+    { path: '/old', redirect: '/', status: 301 },
     {
       path: '/api/health',
       contentType: 'application/json',

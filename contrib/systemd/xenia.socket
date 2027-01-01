@@ -1,0 +1,35 @@
+# Optional socket activation for xenia.service: systemd holds the ports
+# and hands them to xenia, so even a restart or a crash keeps new
+# connections waiting in the kernel's queue rather than refused. Not needed
+# for upgrades (xenia ctl upgrade hands the sockets over itself).
+#
+#   install -m 644 xenia.socket /etc/systemd/system/xenia.socket
+#   systemctl daemon-reload && systemctl enable --now xenia.socket
+#
+# Each ListenStream= must be one of xenia.service's --listen addresses (or
+# a server.listen one), which takes it instead of binding: [::]:80 alone,
+# since xenia's IPv6 sockets take IPv6 only. A socket xenia does not listen
+# on is closed, with a warning in its log.
+#
+# For HTTP/3 (a server.listen with tls: true and http3: true), its UDP port
+# too: a ListenDatagram= at the listener's address, as below for port 443.
+# Each worker reads its own UDP socket when xenia binds them; from systemd,
+# the workers read as many as it gives, one each.
+
+[Unit]
+Description=xenia HTTP server's listening sockets
+Documentation=https://xenia-server.org/deployment/
+
+[Socket]
+ListenStream=0.0.0.0:80
+ListenStream=[::]:80
+#ListenStream=0.0.0.0:443
+#ListenStream=[::]:443
+#ListenDatagram=0.0.0.0:443
+#ListenDatagram=[::]:443
+BindIPv6Only=ipv6-only
+Backlog=511
+Service=xenia.service
+
+[Install]
+WantedBy=sockets.target
